@@ -1,0 +1,291 @@
+---
+/**
+ * DocsPageHeader
+ * The top of a docs content page — crate/module name + version,
+ * the copyable "item path", source link, and in-page section links.
+ *
+ * Props:
+ *   kind        - "Crate" | "Module" | "Struct" | "Enum" | "Fn" | "Macro" | "Trait" | "Type" etc.
+ *   name        - The item identifier
+ *   version?    - Version number (shown next to name for crate pages)
+ *   itemPath?   - Full path string e.g. "remir::block::Block"
+ *   sourceHref? - URL to the source file
+ *   sections?   - Array of { id, label } for the in-page jump list (Modules, Macros, Enums…)
+ */
+interface Section {
+	id: string;
+	label: string;
+}
+
+interface Props {
+	kind: string;
+	name: string;
+	version?: string;
+	itemPath?: string;
+	sourceHref?: string;
+	sections?: Section[];
+}
+
+const {
+	kind,
+	name,
+	version,
+	itemPath,
+	sourceHref,
+	sections = [],
+} = Astro.props;
+---
+
+<div class="page-header">
+	<div class="page-header__title-row">
+		<span class="page-header__kind">{kind}</span>
+		<h1 class="page-header__name">
+			{name}
+			{version && <span class="page-header__version">{version}</span>}
+		</h1>
+	</div>
+
+	<div class="page-header__meta">
+		{
+			itemPath && (
+				<div class="page-header__path">
+					<code class="page-header__path-code" id="item-path">
+						{itemPath}
+					</code>
+					<button
+						class="page-header__copy-btn"
+						aria-label="Copy item path"
+						title="Copy item path"
+						data-copy-target="item-path"
+					>
+						<svg
+							width="14"
+							height="14"
+							viewBox="0 0 16 16"
+							fill="none"
+							aria-hidden="true"
+						>
+							<rect
+								x="5"
+								y="5"
+								width="9"
+								height="9"
+								rx="1.5"
+								stroke="currentColor"
+								stroke-width="1.5"
+							/>
+							<path
+								d="M11 5V3.5A1.5 1.5 0 009.5 2h-6A1.5 1.5 0 002 3.5v6A1.5 1.5 0 003.5 11H5"
+								stroke="currentColor"
+								stroke-width="1.5"
+							/>
+						</svg>
+					</button>
+					<span
+						class="page-header__copy-confirm"
+						id="copy-confirm"
+						aria-live="polite"
+					/>
+				</div>
+			)
+		}
+
+		{
+			sourceHref && (
+				<a href={sourceHref} class="page-header__source">
+					<svg
+						width="12"
+						height="12"
+						viewBox="0 0 16 16"
+						fill="none"
+						aria-hidden="true"
+					>
+						<path
+							d="M5 3H3a1 1 0 00-1 1v9a1 1 0 001 1h10a1 1 0 001-1V4a1 1 0 00-1-1h-2M5 1h6v4H5V1z"
+							stroke="currentColor"
+							stroke-width="1.5"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					</svg>
+					Source
+				</a>
+			)
+		}
+	</div>
+
+	{
+		sections.length > 0 && (
+			<nav class="page-header__sections" aria-label="Page sections">
+				{sections.map((s) => (
+					<a href={`#${s.id}`} class="page-header__section-link">
+						{s.label}
+					</a>
+				))}
+			</nav>
+		)
+	}
+</div>
+
+<style>
+	.page-header {
+		margin-bottom: 1.75rem;
+		padding-bottom: 1rem;
+		border-bottom: 2px solid var(--color-border, #252540);
+	}
+
+	.page-header__title-row {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+		margin-bottom: 0.5rem;
+	}
+
+	.page-header__kind {
+		font-family: var(--font-sans, "Inter", sans-serif);
+		font-size: 0.85rem;
+		font-weight: 600;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--color-muted, #5c5c7a);
+	}
+
+	.page-header__name {
+		font-family: var(--font-mono, "JetBrains Mono", monospace);
+		font-size: 1.75rem;
+		font-weight: 700;
+		color: var(--color-heading, #e8e8f0);
+		margin: 0;
+		line-height: 1.2;
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+
+	.page-header__version {
+		font-size: 1rem;
+		font-weight: 400;
+		color: var(--color-muted, #5c5c7a);
+		background: var(--color-topbar-badge-bg, #252540);
+		padding: 0.15rem 0.5rem;
+		border-radius: 4px;
+	}
+
+	.page-header__meta {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		flex-wrap: wrap;
+		margin-top: 0.4rem;
+	}
+
+	.page-header__path {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.page-header__path-code {
+		font-family: var(--font-mono, "JetBrains Mono", monospace);
+		font-size: 0.8rem;
+		color: var(--color-muted, #5c5c7a);
+		background: var(--color-code-bg, #1e1e38);
+		padding: 0.2rem 0.5rem;
+		border-radius: 4px;
+		border: 1px solid var(--color-border, #252540);
+	}
+
+	.page-header__copy-btn {
+		background: none;
+		border: none;
+		color: var(--color-muted, #5c5c7a);
+		cursor: pointer;
+		padding: 0.2rem;
+		display: flex;
+		align-items: center;
+		border-radius: 3px;
+		transition:
+			color 0.12s,
+			background 0.12s;
+	}
+	.page-header__copy-btn:hover {
+		color: var(--color-accent, #e07b39);
+		background: var(--color-code-bg, #1e1e38);
+	}
+
+	.page-header__copy-confirm {
+		font-size: 0.72rem;
+		color: #4db87a;
+		min-width: 2.5rem;
+	}
+
+	.page-header__source {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		font-size: 0.78rem;
+		color: var(--color-muted, #5c5c7a);
+		text-decoration: none;
+		border: 1px solid var(--color-border, #252540);
+		padding: 0.2rem 0.55rem;
+		border-radius: 4px;
+		transition:
+			color 0.12s,
+			border-color 0.12s;
+	}
+	.page-header__source:hover {
+		color: var(--color-accent, #e07b39);
+		border-color: var(--color-accent, #e07b39);
+	}
+
+	/* In-page section jump links */
+	.page-header__sections {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		margin-top: 0.75rem;
+	}
+
+	.page-header__section-link {
+		font-size: 0.78rem;
+		color: var(--color-muted, #5c5c7a);
+		text-decoration: none;
+		padding: 0.2rem 0.6rem;
+		border: 1px solid var(--color-border, #252540);
+		border-radius: 12px;
+		transition:
+			color 0.12s,
+			border-color 0.12s,
+			background 0.12s;
+	}
+	.page-header__section-link:hover {
+		color: var(--color-heading, #e8e8f0);
+		border-color: var(--color-accent, #e07b39);
+		background: var(--color-code-bg, #1e1e38);
+	}
+</style>
+
+<script>
+	// Copy item path to clipboard
+	document
+		.querySelectorAll<HTMLButtonElement>("[data-copy-target]")
+		.forEach((btn) => {
+			btn.addEventListener("click", async () => {
+				const targetId = btn.dataset.copyTarget!;
+				const el = document.getElementById(targetId);
+				const confirm = document.getElementById("copy-confirm");
+				if (!el) return;
+				try {
+					await navigator.clipboard.writeText(el.textContent ?? "");
+					if (confirm) {
+						confirm.textContent = "Copied!";
+						setTimeout(() => {
+							confirm.textContent = "";
+						}, 1800);
+					}
+				} catch {}
+			});
+		});
+</script>

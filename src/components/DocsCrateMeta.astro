@@ -1,0 +1,302 @@
+---
+/**
+ * DocsCrateMeta
+ * Sidebar metadata panel showing crate info: version links, external URLs,
+ * owners, and documentation coverage percentage.
+ *
+ * Designed to be used in the DocsSidebar "meta" slot.
+ *
+ * Props:
+ *   name         - Crate name
+ *   version      - Version string
+ *   license      - SPDX license identifier (e.g. "MIT")
+ *   permalink?   - URL to this version
+ *   cratePageUrl? - Link to the docs.rs crate page
+ *   repoUrl?     - Source repository URL
+ *   sourceUrl?   - Source browse URL
+ *   externalUrl? - e.g. crates.io URL
+ *   owners?      - Array of { name, href }
+ *   docCoverage? - 0–100 integer
+ *   extraLinks?  - Array of { label, href } for any other links
+ */
+interface Owner {
+	name: string;
+	href: string;
+}
+
+interface ExtraLink {
+	label: string;
+	href: string;
+}
+
+interface Props {
+	name: string;
+	version: string;
+	license?: string;
+	permalink?: string;
+	cratePageUrl?: string;
+	repoUrl?: string;
+	sourceUrl?: string;
+	externalUrl?: string;
+	externalUrlLabel?: string;
+	owners?: Owner[];
+	docCoverage?: number;
+	extraLinks?: ExtraLink[];
+}
+
+const {
+	name,
+	version,
+	license,
+	permalink,
+	cratePageUrl,
+	repoUrl,
+	sourceUrl,
+	externalUrl,
+	externalUrlLabel = "crates.io",
+	owners = [],
+	docCoverage,
+	extraLinks = [],
+} = Astro.props;
+
+const coverageColor =
+	docCoverage === undefined
+		? null
+		: docCoverage >= 80
+			? "good"
+			: docCoverage >= 40
+				? "medium"
+				: "low";
+---
+
+<div class="crate-meta">
+	<div class="crate-meta__header">
+		<span class="crate-meta__name">{name}</span>
+		<span class="crate-meta__version">{version}</span>
+	</div>
+
+	{
+		(permalink || cratePageUrl || license) && (
+			<ul class="crate-meta__group" aria-label="Crate links">
+				{permalink && (
+					<li>
+						<a href={permalink} class="crate-meta__link">
+							Permalink
+						</a>
+					</li>
+				)}
+				{cratePageUrl && (
+					<li>
+						<a href={cratePageUrl} class="crate-meta__link">
+							Crate page
+						</a>
+					</li>
+				)}
+				{license && (
+					<li>
+						<span class="crate-meta__tag">{license}</span>
+					</li>
+				)}
+			</ul>
+		)
+	}
+
+	{
+		(repoUrl || externalUrl || sourceUrl) && (
+			<div class="crate-meta__divider">
+				<span>Links</span>
+			</div>
+		)
+	}
+	{
+		(repoUrl || externalUrl || sourceUrl) && (
+			<ul class="crate-meta__group">
+				{repoUrl && (
+					<li>
+						<a
+							href={repoUrl}
+							class="crate-meta__link crate-meta__link--external"
+						>
+							Repository ↗
+						</a>
+					</li>
+				)}
+				{externalUrl && (
+					<li>
+						<a
+							href={externalUrl}
+							class="crate-meta__link crate-meta__link--external"
+						>
+							{externalUrlLabel} ↗
+						</a>
+					</li>
+				)}
+				{sourceUrl && (
+					<li>
+						<a
+							href={sourceUrl}
+							class="crate-meta__link crate-meta__link--external"
+						>
+							Source ↗
+						</a>
+					</li>
+				)}
+				{extraLinks.map((l) => (
+					<li>
+						<a
+							href={l.href}
+							class="crate-meta__link crate-meta__link--external"
+						>
+							{l.label} ↗
+						</a>
+					</li>
+				))}
+			</ul>
+		)
+	}
+
+	{
+		owners.length > 0 && (
+			<>
+				<div class="crate-meta__divider">
+					<span>Owners</span>
+				</div>
+				<ul class="crate-meta__group">
+					{owners.map((o) => (
+						<li>
+							<a href={o.href} class="crate-meta__link">
+								@{o.name}
+							</a>
+						</li>
+					))}
+				</ul>
+			</>
+		)
+	}
+
+	{
+		docCoverage !== undefined && (
+			<div class="crate-meta__coverage">
+				<div
+					class="crate-meta__coverage-bar"
+					aria-label={`${docCoverage}% documented`}
+				>
+					<div
+						class={`crate-meta__coverage-fill crate-meta__coverage-fill--${coverageColor}`}
+						style={`width: ${docCoverage}%`}
+					/>
+				</div>
+				<span class="crate-meta__coverage-label">
+					{docCoverage}% documented
+				</span>
+			</div>
+		)
+	}
+</div>
+
+<style>
+	.crate-meta {
+		font-size: 0.78rem;
+	}
+
+	.crate-meta__header {
+		display: flex;
+		align-items: baseline;
+		gap: 0.4rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.crate-meta__name {
+		font-family: var(--font-mono, "JetBrains Mono", monospace);
+		font-weight: 700;
+		color: var(--color-sidebar-link-hover, #e8e8f0);
+		font-size: 0.9rem;
+	}
+
+	.crate-meta__version {
+		font-family: var(--font-mono, "JetBrains Mono", monospace);
+		font-size: 0.7rem;
+		color: var(--color-muted, #5c5c7a);
+		background: var(--color-topbar-badge-bg, #252540);
+		padding: 0.1rem 0.35rem;
+		border-radius: 3px;
+	}
+
+	.crate-meta__group {
+		list-style: none;
+		margin: 0 0 0.5rem;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+
+	.crate-meta__link {
+		color: var(--color-sidebar-link, #a0a0c0);
+		text-decoration: none;
+		transition: color 0.12s;
+	}
+	.crate-meta__link:hover {
+		color: var(--color-accent, #e07b39);
+	}
+
+	.crate-meta__link--external {
+		color: var(--color-muted, #5c5c7a);
+	}
+	.crate-meta__link--external:hover {
+		color: var(--color-accent, #e07b39);
+	}
+
+	.crate-meta__tag {
+		display: inline-block;
+		background: var(--color-topbar-badge-bg, #252540);
+		color: var(--color-muted, #5c5c7a);
+		padding: 0.1rem 0.4rem;
+		border-radius: 3px;
+		font-size: 0.72rem;
+	}
+
+	.crate-meta__divider {
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-sidebar-heading, #6060a0);
+		margin: 0.6rem 0 0.3rem;
+	}
+
+	/* Coverage bar */
+	.crate-meta__coverage {
+		margin-top: 0.75rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+
+	.crate-meta__coverage-bar {
+		height: 4px;
+		background: var(--color-sidebar-border, #252540);
+		border-radius: 2px;
+		overflow: hidden;
+	}
+
+	.crate-meta__coverage-fill {
+		height: 100%;
+		border-radius: 2px;
+		transition: width 0.5s ease;
+	}
+	.crate-meta__coverage-fill--good {
+		background: #4db87a;
+	}
+	.crate-meta__coverage-fill--medium {
+		background: #c0a040;
+	}
+	.crate-meta__coverage-fill--low {
+		background: #c05050;
+	}
+
+	.crate-meta__coverage-label {
+		font-size: 0.68rem;
+		color: var(--color-muted, #5c5c7a);
+	}
+</style>

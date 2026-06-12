@@ -1,0 +1,248 @@
+---
+/**
+ * DocsLayout
+ * The full-page shell for a documentation site.
+ * Composes: DocsTopbar + DocsSidebar + main content area.
+ *
+ * Props:
+ *   title          - <title> and topbar crate name
+ *   version        - Crate version
+ *   siteName?      - Brand name shown before the slash (default "docs.rs")
+ *   siteHref?      - Brand link
+ *   topbarLinks?   - Array of { label, href } for topbar nav
+ *   sidebarSections - Sidebar navigation sections
+ *   currentPath?   - Current URL path for active-link highlighting
+ *
+ * Slots:
+ *   default        - Main page content
+ *   sidebar-meta   - Optional content for the DocsSidebar meta slot
+ *   sidebar-footer - Optional content for the DocsSidebar footer slot
+ */
+import DocsTopbar from "../components/DocsTopbar.astro";
+import DocsSidebar from "../components/DocsSidebar.astro";
+
+interface TopbarLink {
+	label: string;
+	href: string;
+}
+interface SidebarItem {
+	label: string;
+	href: string;
+	badge?: string;
+	description?: string;
+}
+interface SidebarSection {
+	title: string;
+	items: SidebarItem[];
+	open?: boolean;
+	icon?: string;
+}
+
+interface Props {
+	title: string;
+	version: string;
+	siteName?: string;
+	siteHref?: string;
+	topbarLinks?: TopbarLink[];
+	sidebarSections?: SidebarSection[];
+	currentPath?: string;
+	description?: string;
+}
+
+const {
+	title,
+	version,
+	siteName,
+	siteHref,
+	topbarLinks = [],
+	sidebarSections = [],
+	currentPath,
+	description,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta
+			name="description"
+			content={description ?? `${title} documentation`}
+		/>
+		<title>{title} {version} - Docs</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+		<style is:global>
+			/* ─── Design tokens ─────────────────────────────────────────── */
+			:root {
+				/* Typography */
+				--font-mono:
+					"JetBrains Mono", "Fira Code", "Consolas", monospace;
+				--font-sans: "Inter", system-ui, sans-serif;
+
+				/* Layout */
+				--topbar-height: 3rem;
+				--sidebar-width: 260px;
+				--content-max-width: 1400px;
+				--content-reading-width: 900px;
+
+				/* Palette — deep indigo-navy dark theme */
+				--color-bg: #0f0f1e;
+				--color-topbar-bg: #14142a;
+				--color-topbar-border: #262645;
+				--color-topbar-text: #e2e2f0;
+				--color-topbar-badge-bg: #1f1f3a;
+				--color-topbar-nav: #8080b0;
+				--color-topbar-nav-hover-bg: #1f1f3a;
+
+				--color-sidebar-bg: #0d0d1c;
+				--color-sidebar-border: #1c1c34;
+				--color-sidebar-heading: #50508a;
+				--color-sidebar-heading-hover: #8080b0;
+				--color-sidebar-link: #9090bc;
+				--color-sidebar-link-hover: #dcdcf0;
+				--color-sidebar-link-hover-bg: #191932;
+				--color-sidebar-active-bg: #181830;
+
+				--color-desc-bg: #12122a;
+				--color-heading: #e2e2f4;
+				--color-body: #9898c4;
+				--color-muted: #505078;
+				--color-border: #202038;
+				--color-row-border: #18182e;
+				--color-row-hover: #161626;
+				--color-link: #6a9ce8;
+				--color-link-hover: #90baf5;
+				--color-code: #c0c0e4;
+				--color-code-bg: #1a1a34;
+				--color-accent: #e07b39;
+				--color-accent-hover: #f09a5a;
+			}
+
+			/* ─── Reset ─────────────────────────────────────────────────── */
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+			}
+
+			html {
+				scroll-behavior: smooth;
+				scroll-padding-top: calc(var(--topbar-height) + 1.5rem);
+			}
+
+			body {
+				margin: 0;
+				font-family: var(--font-sans);
+				background: var(--color-bg);
+				color: var(--color-body);
+				line-height: 1.6;
+				-webkit-font-smoothing: antialiased;
+			}
+
+			/* Skip link */
+			.skip-link {
+				position: absolute;
+				top: -100%;
+				left: 1rem;
+				background: var(--color-accent);
+				color: #fff;
+				padding: 0.5rem 1rem;
+				border-radius: 4px;
+				text-decoration: none;
+				font-size: 0.85rem;
+				z-index: 9999;
+			}
+			.skip-link:focus {
+				top: 0.5rem;
+			}
+
+			/* Scrollbar */
+			::-webkit-scrollbar {
+				width: 6px;
+				height: 6px;
+			}
+			::-webkit-scrollbar-track {
+				background: transparent;
+			}
+			::-webkit-scrollbar-thumb {
+				background: var(--color-sidebar-border);
+				border-radius: 3px;
+			}
+			::-webkit-scrollbar-thumb:hover {
+				background: var(--color-muted);
+			}
+
+			/* Focus ring */
+			:focus-visible {
+				outline: 2px solid var(--color-accent);
+				outline-offset: 2px;
+			}
+
+			/* ─── Layout shell ───────────────────────────────────────────── */
+			.docs-shell {
+				display: flex;
+				min-height: 100vh;
+			}
+
+			.docs-shell__sidebar {
+				/* Sidebar is sticky inside the flex row */
+				flex-shrink: 0;
+			}
+
+			.docs-shell__main {
+				flex: 1;
+				min-width: 0;
+				display: flex;
+				flex-direction: column;
+			}
+
+			.docs-shell__content {
+				flex: 1;
+				padding: 2rem 2.5rem;
+				max-width: var(--content-reading-width);
+				width: 100%;
+			}
+
+			@media (max-width: 768px) {
+				.docs-shell__content {
+					padding: 1.25rem 1rem;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<a href="#main-content" class="skip-link">Skip to main content</a>
+
+		<DocsTopbar
+			siteName={siteName}
+			siteHref={siteHref}
+			crateName={title}
+			version={version}
+			links={topbarLinks}
+		/>
+
+		<div class="docs-shell">
+			<div class="docs-shell__sidebar">
+				<DocsSidebar
+					sections={sidebarSections}
+					currentPath={currentPath}
+				>
+					<slot name="sidebar-meta" slot="meta" />
+					<slot name="sidebar-footer" slot="footer" />
+				</DocsSidebar>
+			</div>
+
+			<main class="docs-shell__main" id="main-content" tabindex="-1">
+				<div class="docs-shell__content">
+					<slot />
+				</div>
+			</main>
+		</div>
+	</body>
+</html>

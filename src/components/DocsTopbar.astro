@@ -1,0 +1,176 @@
+---
+/**
+ * DocsTopbar
+ * The top navigation bar for the docs site.
+ *
+ * Props:
+ *   siteName   - Name of the site / docs brand (e.g. "docs.rs")
+ *   siteHref   - Link for the brand logo
+ *   crateName  - The crate / package name (e.g. "remir")
+ *   version    - The crate version (e.g. "1.0.1")
+ *   links      - Array of { label, href } for top-level nav links
+ */
+interface TopbarLink {
+	label: string;
+	href: string;
+}
+
+interface Props {
+	siteName?: string;
+	siteHref?: string;
+	crateName: string;
+	version: string;
+	links?: TopbarLink[];
+}
+
+const {
+	siteName = "docs.rs",
+	siteHref = "/",
+	crateName,
+	version,
+	links = [],
+} = Astro.props;
+---
+
+<header class="topbar">
+	<div class="topbar__inner">
+		<div class="topbar__brand">
+			<a href={siteHref} class="topbar__site-name">{siteName}</a>
+			<span class="topbar__sep">/</span>
+			<a href="/" class="topbar__crate-name">{crateName}</a>
+			<span class="topbar__version">{version}</span>
+		</div>
+
+		<nav class="topbar__nav" aria-label="Top navigation">
+			{
+				links.map((link) => (
+					<a href={link.href} class="topbar__nav-link">
+						{link.label}
+					</a>
+				))
+			}
+		</nav>
+
+		<button
+			class="topbar__menu-toggle"
+			aria-label="Toggle sidebar"
+			id="sidebar-toggle"
+		>
+			<span></span><span></span><span></span>
+		</button>
+	</div>
+</header>
+
+<style>
+	.topbar {
+		position: sticky;
+		top: 0;
+		z-index: 100;
+		background: var(--color-topbar-bg, #1a1a2e);
+		border-bottom: 1px solid var(--color-topbar-border, #2d2d4a);
+		height: var(--topbar-height, 3rem);
+	}
+
+	.topbar__inner {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 0 1.25rem;
+		height: 100%;
+		max-width: var(--content-max-width, 1400px);
+		margin: 0 auto;
+	}
+
+	.topbar__brand {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		flex-shrink: 0;
+	}
+
+	.topbar__site-name {
+		font-family: var(--font-mono, "JetBrains Mono", monospace);
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--color-accent, #e07b39);
+		text-decoration: none;
+	}
+	.topbar__site-name:hover {
+		text-decoration: underline;
+	}
+
+	.topbar__sep {
+		color: var(--color-muted, #5c5c7a);
+		font-size: 0.9rem;
+	}
+
+	.topbar__crate-name {
+		font-family: var(--font-mono, "JetBrains Mono", monospace);
+		font-size: 0.9rem;
+		font-weight: 700;
+		color: var(--color-topbar-text, #e8e8f0);
+		text-decoration: none;
+	}
+	.topbar__crate-name:hover {
+		color: var(--color-accent, #e07b39);
+	}
+
+	.topbar__version {
+		font-family: var(--font-mono, "JetBrains Mono", monospace);
+		font-size: 0.75rem;
+		color: var(--color-muted, #5c5c7a);
+		background: var(--color-topbar-badge-bg, #252540);
+		padding: 0.15rem 0.45rem;
+		border-radius: 3px;
+	}
+
+	.topbar__nav {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		margin-left: auto;
+	}
+
+	.topbar__nav-link {
+		font-size: 0.8rem;
+		color: var(--color-topbar-nav, #a0a0c0);
+		text-decoration: none;
+		padding: 0.25rem 0.6rem;
+		border-radius: 4px;
+		transition:
+			background 0.15s,
+			color 0.15s;
+	}
+	.topbar__nav-link:hover {
+		background: var(--color-topbar-nav-hover-bg, #252540);
+		color: var(--color-topbar-text, #e8e8f0);
+	}
+
+	.topbar__menu-toggle {
+		display: none;
+		flex-direction: column;
+		gap: 4px;
+		background: none;
+		border: none;
+		cursor: pointer;
+		padding: 0.4rem;
+		margin-left: 0.5rem;
+	}
+	.topbar__menu-toggle span {
+		display: block;
+		width: 20px;
+		height: 2px;
+		background: var(--color-topbar-text, #e8e8f0);
+		border-radius: 1px;
+		transition: opacity 0.15s;
+	}
+
+	@media (max-width: 768px) {
+		.topbar__nav {
+			display: none;
+		}
+		.topbar__menu-toggle {
+			display: flex;
+		}
+	}
+</style>

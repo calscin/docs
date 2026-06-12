@@ -1,0 +1,302 @@
+---
+/**
+ * DocsSidebar
+ * Left sidebar with collapsible sections. Mirrors the docs.rs left panel.
+ *
+ * Props:
+ *   sections - Array of SidebarSection objects (see type below)
+ *   currentPath - The current URL path, used to mark active links
+ *
+ * SidebarSection:
+ *   title    - Section heading text
+ *   items    - Array of { label, href, badge? } nav items
+ *   open?    - Whether the section starts expanded (default: true)
+ *
+ * SidebarMeta (optional slot usage):
+ *   Use the "meta" named slot to inject metadata (version info, doc %, etc.)
+ *   above the nav sections.
+ */
+interface SidebarItem {
+	label: string;
+	href: string;
+	badge?: string; // e.g. "deprecated", "new"
+	description?: string; // Short inline description shown on hover
+}
+
+interface SidebarSection {
+	title: string;
+	items: SidebarItem[];
+	open?: boolean;
+	icon?: string; // Optional emoji / icon character
+}
+
+interface Props {
+	sections: SidebarSection[];
+	currentPath?: string;
+}
+
+const { sections, currentPath = "" } = Astro.props;
+
+function isActive(href: string): boolean {
+	return currentPath === href || currentPath.startsWith(href + "/");
+}
+---
+
+<aside class="sidebar" id="docs-sidebar" aria-label="Documentation navigation">
+	<!-- Optional meta slot (crate info, version links, etc.) -->
+	<div class="sidebar__meta">
+		<slot name="meta" />
+	</div>
+
+	<nav class="sidebar__nav">
+		{
+			sections.map((section, i) => (
+				<details class="sidebar__section" open={section.open !== false}>
+					<summary class="sidebar__section-header">
+						{section.icon && (
+							<span
+								class="sidebar__section-icon"
+								aria-hidden="true"
+							>
+								{section.icon}
+							</span>
+						)}
+						<span>{section.title}</span>
+						<svg
+							class="sidebar__chevron"
+							width="12"
+							height="12"
+							viewBox="0 0 12 12"
+							fill="none"
+							aria-hidden="true"
+						>
+							<path
+								d="M2 4l4 4 4-4"
+								stroke="currentColor"
+								stroke-width="1.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
+					</summary>
+					<ul class="sidebar__items" role="list">
+						{section.items.map((item) => (
+							<li class="sidebar__item">
+								<a
+									href={item.href}
+									class:list={[
+										"sidebar__link",
+										{
+											"sidebar__link--active": isActive(
+												item.href,
+											),
+										},
+									]}
+									title={item.description}
+								>
+									<span class="sidebar__link-label">
+										{item.label}
+									</span>
+									{item.badge && (
+										<span
+											class={`sidebar__badge sidebar__badge--${item.badge}`}
+										>
+											{item.badge}
+										</span>
+									)}
+								</a>
+							</li>
+						))}
+					</ul>
+				</details>
+			))
+		}
+	</nav>
+
+	<div class="sidebar__footer">
+		<slot name="footer" />
+	</div>
+</aside>
+
+<style>
+	.sidebar {
+		width: var(--sidebar-width, 260px);
+		flex-shrink: 0;
+		background: var(--color-sidebar-bg, #13131f);
+		border-right: 1px solid var(--color-sidebar-border, #252540);
+		overflow-y: auto;
+		height: calc(100vh - var(--topbar-height, 3rem));
+		position: sticky;
+		top: var(--topbar-height, 3rem);
+		display: flex;
+		flex-direction: column;
+	}
+
+	.sidebar__meta {
+		padding: 1rem 1rem 0.5rem;
+		border-bottom: 1px solid var(--color-sidebar-border, #252540);
+	}
+	.sidebar__meta:empty {
+		display: none;
+	}
+
+	.sidebar__nav {
+		flex: 1;
+		padding: 0.5rem 0;
+		overflow-y: auto;
+	}
+
+	/* Section (details/summary collapsible) */
+	.sidebar__section {
+		border-bottom: 1px solid var(--color-sidebar-border, #252540);
+	}
+
+	.sidebar__section-header {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.55rem 1rem;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.07em;
+		text-transform: uppercase;
+		color: var(--color-sidebar-heading, #6060a0);
+		cursor: pointer;
+		list-style: none;
+		user-select: none;
+		transition: color 0.15s;
+	}
+	.sidebar__section-header::-webkit-details-marker {
+		display: none;
+	}
+	.sidebar__section-header:hover {
+		color: var(--color-sidebar-heading-hover, #9090c0);
+	}
+
+	.sidebar__section-icon {
+		font-size: 0.9rem;
+		opacity: 0.7;
+	}
+
+	.sidebar__chevron {
+		margin-left: auto;
+		color: var(--color-sidebar-heading, #6060a0);
+		transition: transform 0.2s;
+		flex-shrink: 0;
+	}
+	details[open] .sidebar__chevron {
+		transform: rotate(180deg);
+	}
+
+	/* Items list */
+	.sidebar__items {
+		list-style: none;
+		margin: 0;
+		padding: 0 0 0.5rem;
+	}
+
+	.sidebar__item {
+		margin: 0;
+	}
+
+	.sidebar__link {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.3rem 1rem 0.3rem 1.25rem;
+		font-family: var(--font-mono, "JetBrains Mono", monospace);
+		font-size: 0.8rem;
+		color: var(--color-sidebar-link, #a0a0c0);
+		text-decoration: none;
+		border-left: 2px solid transparent;
+		transition:
+			color 0.12s,
+			background 0.12s,
+			border-color 0.12s;
+	}
+	.sidebar__link:hover {
+		color: var(--color-sidebar-link-hover, #e8e8f0);
+		background: var(--color-sidebar-link-hover-bg, #1e1e38);
+		border-left-color: var(--color-accent, #e07b39);
+	}
+	.sidebar__link--active {
+		color: var(--color-accent, #e07b39);
+		background: var(--color-sidebar-active-bg, #1e1e38);
+		border-left-color: var(--color-accent, #e07b39);
+		font-weight: 600;
+	}
+
+	.sidebar__link-label {
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.sidebar__badge {
+		font-size: 0.62rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		padding: 0.1rem 0.35rem;
+		border-radius: 3px;
+		flex-shrink: 0;
+	}
+	.sidebar__badge--new {
+		background: #1a3a2a;
+		color: #4db87a;
+	}
+	.sidebar__badge--deprecated {
+		background: #3a1a1a;
+		color: #c05050;
+	}
+	.sidebar__badge--unstable {
+		background: #2a2a1a;
+		color: #c0a040;
+	}
+
+	.sidebar__footer {
+		padding: 0.75rem 1rem;
+		border-top: 1px solid var(--color-sidebar-border, #252540);
+		font-size: 0.72rem;
+		color: var(--color-muted, #5c5c7a);
+	}
+	.sidebar__footer:empty {
+		display: none;
+	}
+
+	/* Mobile: hidden until toggled */
+	@media (max-width: 768px) {
+		.sidebar {
+			position: fixed;
+			top: var(--topbar-height, 3rem);
+			left: 0;
+			z-index: 90;
+			transform: translateX(-100%);
+			transition: transform 0.25s ease;
+			height: calc(100vh - var(--topbar-height, 3rem));
+			width: 280px;
+		}
+		.sidebar.sidebar--open {
+			transform: translateX(0);
+			box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
+		}
+	}
+</style>
+
+<script>
+	// Wire up the topbar toggle to open/close the sidebar on mobile
+	const toggle = document.getElementById("sidebar-toggle");
+	const sidebar = document.getElementById("docs-sidebar");
+	if (toggle && sidebar) {
+		toggle.addEventListener("click", () => {
+			sidebar.classList.toggle("sidebar--open");
+		});
+		// Close on outside tap
+		document.addEventListener("click", (e) => {
+			if (!sidebar.contains(e.target as Node) && e.target !== toggle) {
+				sidebar.classList.remove("sidebar--open");
+			}
+		});
+	}
+</script>

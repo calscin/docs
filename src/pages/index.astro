@@ -1,0 +1,305 @@
+---
+/**
+ * index.astro — Example usage of the docs layout components.
+ *
+ * This mirrors a docs.rs-style crate index page.
+ * Swap out the data below to document your own crate / library / package.
+ */
+import DocsLayout from '../layouts/DocsLayout.astro';
+import DocsCrateMeta from '../components/DocsCrateMeta.astro';
+import DocsPageHeader from '../components/DocsPageHeader.astro';
+import DocsDescription from '../components/DocsDescription.astro';
+import DocsItemSection from '../components/DocsItemSection.astro';
+
+// ── Sidebar configuration ──────────────────────────────────────────────
+const sidebarSections = [
+  {
+    title: "Crate Items",
+    open: true,
+    items: [
+      { label: "Modules",   href: "#modules",   description: "Sub-modules in this crate" },
+      { label: "Macros",    href: "#macros",    description: "Procedural and declarative macros" },
+      { label: "Structs",   href: "#structs",   description: "Data structures" },
+      { label: "Enums",     href: "#enums",     description: "Enumeration types" },
+      { label: "Traits",    href: "#traits",    description: "Trait definitions" },
+      { label: "Functions", href: "#functions", description: "Free-standing functions" },
+    ],
+  },
+  {
+    title: "Platform",
+    open: false,
+    items: [
+      { label: "x86_64-linux",  href: "#" },
+      { label: "aarch64-linux", href: "#" },
+      { label: "wasm32",        href: "#", badge: "unstable" },
+    ],
+  },
+  {
+    title: "Feature Flags",
+    open: false,
+    items: [
+      { label: "errors",   href: "#", description: "Enable error handling via RemirError" },
+      { label: "serde",    href: "#", description: "Serde serialization support", badge: "new" },
+      { label: "parallel", href: "#", description: "Rayon-based parallel processing" },
+    ],
+  },
+  {
+    title: "Related",
+    open: false,
+    items: [
+      { label: "About",          href: "#" },
+      { label: "Changelog",      href: "#" },
+      { label: "Build queue",    href: "#" },
+      { label: "Privacy policy", href: "#" },
+    ],
+  },
+];
+
+// ── Page sections (for in-page jump links) ─────────────────────────────
+const pageSections = [
+  { id: "modules",   label: "Modules"   },
+  { id: "macros",    label: "Macros"    },
+  { id: "structs",   label: "Structs"   },
+  { id: "enums",     label: "Enums"     },
+  { id: "traits",    label: "Traits"    },
+  { id: "functions", label: "Functions" },
+];
+
+// ── Item data ──────────────────────────────────────────────────────────
+const modules = [
+  {
+    name: "block",
+    href: "#",
+    kind: "mod",
+    description: "Definitions for blocks in the IR representation. A block is a sequence of instructions with a single entry point and one or more exit terminators.",
+  },
+  {
+    name: "builders",
+    href: "#",
+    kind: "mod",
+    description: "Functions used to build instructions and directly append them into the module. Provides a fluent builder API.",
+  },
+  {
+    name: "errs",
+    href: "#",
+    kind: "mod",
+    description: "Error definitions used throughout the codebase. Enable the <code>errors</code> feature flag to propagate typed errors instead of panicking.",
+  },
+  {
+    name: "fmt",
+    href: "#",
+    kind: "mod",
+    description: "Formatting module for every IR element. Allows generating human-readable IR files from a compiled module.",
+  },
+  {
+    name: "func",
+    href: "#",
+    kind: "mod",
+    description: "Declarations and utilities related to function definitions, parameters, and calling conventions.",
+  },
+  {
+    name: "insts",
+    href: "#",
+    kind: "mod",
+    description: "Definitions of the complete instruction set. Each instruction variant is documented with its operands, effects, and SSA invariants.",
+  },
+  {
+    name: "misc",
+    href: "#",
+    kind: "mod",
+    description: "Miscellaneous helper types and utilities that don't belong to a more specific module.",
+  },
+  {
+    name: "module",
+    href: "#",
+    kind: "mod",
+    description: "A module is the top-level storage unit — it holds functions, blocks, and the global context for the entire compilation unit.",
+  },
+  {
+    name: "values",
+    href: "#",
+    kind: "mod",
+    description: "Definitions for SSA values: scalars, vectors, pointers, and aggregate types.",
+  },
+  {
+    name: "writer",
+    href: "#",
+    kind: "mod",
+    description: "Streaming writer for serializing instruction sequences to an output buffer or file.",
+  },
+];
+
+const macros = [
+  {
+    name: "return_err!",
+    href: "#",
+    kind: "macro",
+    description: "Conditionally return a <code>RemirError</code> or a void type based on whether the <code>errors</code> feature is enabled. Use this instead of <code>unwrap()</code> at call sites.",
+  },
+  {
+    name: "inst!",
+    href: "#",
+    kind: "macro",
+    description: "Shorthand macro for constructing an <code>Instruction</code> variant with its operands in a single expression. Reduces boilerplate in builder code.",
+  },
+];
+
+const structs = [
+  {
+    name: "Module",
+    href: "#",
+    kind: "struct",
+    description: "The root compilation context. Owns all functions, blocks, and allocated values for a single translation unit.",
+  },
+  {
+    name: "Block",
+    href: "#",
+    kind: "struct",
+    description: "A basic block: a linear sequence of instructions with no internal branching.",
+  },
+  {
+    name: "Function",
+    href: "#",
+    kind: "struct",
+    description: "Represents a named, typed function definition including its parameter list and entry block.",
+  },
+  {
+    name: "RemirError",
+    href: "#",
+    kind: "struct",
+    description: "Typed error returned when the <code>errors</code> feature is enabled. Wraps an error kind and an optional source span.",
+  },
+];
+
+const enums = [
+  {
+    name: "OptimizationLevel",
+    href: "#",
+    kind: "enum",
+    description: "Represents the optimization level passed to compiler bridges: <code>None</code>, <code>Less</code>, <code>Default</code>, or <code>Aggressive</code>.",
+  },
+  {
+    name: "Instruction",
+    href: "#",
+    kind: "enum",
+    description: "The complete instruction set. Each variant encodes opcode, operands, and result type in a compact tagged union.",
+  },
+  {
+    name: "Value",
+    href: "#",
+    kind: "enum",
+    description: "An SSA value — either an immediate constant, a block argument, or the result of an instruction.",
+  },
+];
+
+const traits = [
+  {
+    name: "IrFormatter",
+    href: "#",
+    kind: "trait",
+    description: "Implemented by all IR elements that can be serialised to a human-readable IR text format.",
+  },
+  {
+    name: "InstructionBuilder",
+    href: "#",
+    kind: "trait",
+    description: "Provides a common interface for types that append instructions into a <code>Block</code>.",
+    badge: "unstable" as const,
+  },
+];
+
+const functions = [
+  {
+    name: "verify_module",
+    href: "#",
+    kind: "fn",
+    description: "Runs the IR verifier over a compiled <code>Module</code>, checking SSA dominance, type consistency, and terminator placement.",
+  },
+  {
+    name: "dump_module",
+    href: "#",
+    kind: "fn",
+    description: "Writes a formatted text representation of the module to <code>stdout</code> for debugging.",
+  },
+];
+---
+
+<DocsLayout
+  title="remir"
+  version="1.0.1"
+  sidebarSections={sidebarSections}
+  currentPath="/"
+  description="Remir is an efficient, capable, and safe Middle Intermediate Representation for Calscin and other programming languages."
+  topbarLinks={[
+    { label: "All Items", href: "#" },
+    { label: "Source",    href: "#" },
+    { label: "Changelog", href: "#" },
+  ]}
+>
+  <!-- Sidebar meta slot: crate info panel -->
+  <DocsCrateMeta
+    slot="sidebar-meta"
+    name="remir"
+    version="1.0.1"
+    license="MIT"
+    permalink="#"
+    cratePageUrl="#"
+    repoUrl="https://github.com/Zffu/remir"
+    externalUrl="https://crates.io/crates/remir"
+    externalUrlLabel="crates.io"
+    sourceUrl="#"
+    owners={[{ name: "Zffu", href: "https://crates.io/users/Zffu" }, { name: "tobezdev", href: "https://github.com/tobezdev" }]}
+    docCoverage={47}
+  />
+
+  <!-- Sidebar footer slot -->
+  <span slot="sidebar-footer">remir 1.0.1 · MIT License</span>
+
+  <!-- ── Main content ───────────────────────────────────────────── -->
+
+  <DocsPageHeader
+    kind="Crate"
+    name="remir"
+    version="1.0.1"
+    itemPath="remir"
+    sourceHref="#"
+    sections={pageSections}
+  />
+
+  <DocsDescription collapsible initialOpen={false}>
+    <p slot="summary">
+      Remir is an efficient, capable, and safe <strong>Middle Intermediate Representation</strong>
+      for Calscin and other programming languages.
+    </p>
+
+    <p>
+      It uses a block-like representation with instructions and SSA values, similar in spirit
+      to LLVM IR or Cranelift's CLIF, but designed for simplicity and safe embedding in Rust
+      programs without unsafe code.
+    </p>
+    <p>
+      A <code>Module</code> holds all state: functions, blocks, and the value arena. You build IR
+      by creating functions, appending blocks, and using the <code>builders</code> module to emit
+      instructions. The <code>fmt</code> module can then serialise the result to a textual IR for
+      debugging or storage.
+    </p>
+    <p>
+      Enable the <code>errors</code> feature to get typed <code>RemirError</code> returns instead
+      of panics on malformed IR construction.
+    </p>
+
+    <pre><code>// Minimal usage
+let mut module = Module::new("my_module");
+let func = module.create_function("main", vec![], Type::Void);
+let block = func.create_block("entry");
+builders::build_return(&mut block, None);
+println!("{}", module.dump());</code></pre>
+  </DocsDescription>
+
+  <DocsItemSection id="modules"   title="Modules"   items={modules}   />
+  <DocsItemSection id="macros"    title="Macros"    items={macros}    />
+  <DocsItemSection id="structs"   title="Structs"   items={structs}   />
+  <DocsItemSection id="enums"     title="Enums"     items={enums}     />
+  <DocsItemSection id="traits"    title="Traits"    items={traits}    />
+  <DocsItemSection id="functions" title="Functions" items={functions} />
+</DocsLayout>
